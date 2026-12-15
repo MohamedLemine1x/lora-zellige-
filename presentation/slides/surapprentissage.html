@@ -1,0 +1,65 @@
+<section id="surapprentissage" class="slide" data-transition="fade">
+<h2 class="title">Surapprentissage, diversité et coût</h2>
+
+<div class="cols">
+
+  <div style="width:820px; display:flex; flex-direction:column; gap:16px">
+    <p class="eyebrow">CAPTURE DU STYLE SELON L’INTENSITÉ LoRA</p>
+
+    <div style="position:relative; width:820px; height:390px">
+      <svg width="820" height="390" aria-label="Courbes de capture du style en fonction de l'intensité LoRA : les rangs 4, 8 et 16 montent régulièrement de 0,517 à respectivement 0,577, 0,616 et 0,625, tandis que le run à 2 000 pas monte à 0,599 à l'intensité 0,8 puis redescend à 0,591 à l'intensité 1,1.">
+        <line x1="80" y1="350" x2="800" y2="350" stroke="#10293A" stroke-width="2"/>
+        <line x1="80" y1="30" x2="80" y2="350" stroke="#10293A" stroke-width="2"/>
+        <line x1="80" y1="235.7" x2="800" y2="235.7" stroke="#DCE4E1" stroke-width="1"/>
+        <line x1="80" y1="121.4" x2="800" y2="121.4" stroke="#DCE4E1" stroke-width="1"/>
+        <polyline points="80,311.1 398,265.3 589,217.3 780,173.8" fill="none" stroke="#7FB2D9" stroke-width="4"/>
+        <polyline points="80,311.1 398,210.5 589,146.5 780,84.8" fill="none" stroke="#00643C" stroke-width="5"/>
+        <polyline points="80,311.1 398,208.2 589,146.5 780,64.2" fill="none" stroke="#10293A" stroke-width="4"/>
+        <polyline points="80,311.1 398,210.5 589,123.6 780,141.9" fill="none" stroke="#C07A1E" stroke-width="4" stroke-dasharray="10 7"/>
+        <circle cx="80" cy="311.1" r="7" fill="#10293A"/>
+        <circle cx="398" cy="265.3" r="6" fill="#7FB2D9"/><circle cx="589" cy="217.3" r="6" fill="#7FB2D9"/><circle cx="780" cy="173.8" r="6" fill="#7FB2D9"/>
+        <circle cx="398" cy="210.5" r="7" fill="#00643C"/><circle cx="589" cy="146.5" r="9" fill="#00643C"/><circle cx="780" cy="84.8" r="7" fill="#00643C"/>
+        <circle cx="398" cy="208.2" r="6" fill="#10293A"/><circle cx="589" cy="146.5" r="6" fill="#10293A"/><circle cx="780" cy="64.2" r="6" fill="#10293A"/>
+        <circle cx="398" cy="210.5" r="6" fill="#C07A1E"/><circle cx="589" cy="123.6" r="8" fill="#C07A1E"/><circle cx="780" cy="141.9" r="8" fill="#C07A1E"/>
+      </svg>
+      <p style="position:absolute; left:0; top:338px; width:64px; font-size:24px; color:#4A5F6E; text-align:right">0,50</p>
+      <p style="position:absolute; left:0; top:224px; width:64px; font-size:24px; color:#4A5F6E; text-align:right">0,55</p>
+      <p style="position:absolute; left:0; top:109px; width:64px; font-size:24px; color:#4A5F6E; text-align:right">0,60</p>
+      <p style="position:absolute; left:56px; top:356px; width:48px; font-size:24px; color:#4A5F6E; text-align:center">0</p>
+      <p style="position:absolute; left:374px; top:356px; width:48px; font-size:24px; color:#4A5F6E; text-align:center">0,5</p>
+      <p style="position:absolute; left:565px; top:356px; width:48px; font-size:24px; color:#4A5F6E; text-align:center">0,8</p>
+      <p style="position:absolute; left:756px; top:356px; width:48px; font-size:24px; color:#4A5F6E; text-align:center">1,1</p>
+      <p style="position:absolute; left:620px; top:262px; width:190px; font-size:24px; color:#8F5410; text-align:right">2 000 pas :<br>0,599 → 0,591</p>
+    </div>
+
+    <div style="display:flex; gap:26px; align-items:center">
+      <div style="display:flex; align-items:center; gap:10px"><div style="width:28px; height:6px; background:#7FB2D9; border-radius:3px"></div><p style="font-size:24px; color:#4A5F6E">rang 4</p></div>
+      <div style="display:flex; align-items:center; gap:10px"><div style="width:28px; height:6px; background:#00643C; border-radius:3px"></div><p style="font-size:24px; color:#4A5F6E">rang 8</p></div>
+      <div style="display:flex; align-items:center; gap:10px"><div style="width:28px; height:6px; background:#10293A; border-radius:3px"></div><p style="font-size:24px; color:#4A5F6E">rang 16</p></div>
+      <div style="display:flex; align-items:center; gap:10px"><div style="width:28px; height:6px; background:#C07A1E; border-radius:3px"></div><p style="font-size:24px; color:#4A5F6E">2 000 pas (tirets)</p></div>
+    </div>
+
+    <p style="font-size:25px; color:#4A5F6E; line-height:1.4"><b>Coût total : 3,88 h de GPU</b> pour les six entraînements, sur un quota de 30 h par semaine. Pic de VRAM 4,16 Go, très sous la limite de 12 Go ; l’adaptateur retenu pèse 6 Mo.</p>
+  </div>
+
+  <div style="flex:1; display:flex; flex-direction:column; gap:24px">
+    <div class="card card-tight" style="--i:0">
+      <h3>Aucune quasi-copie</h3>
+      <p>Sur 512 images générées, la similarité au plus proche voisin plafonne à <span class="em">0,900</span>, sous le seuil de 0,95. Le modèle a appris un style, pas des images.</p>
+    </div>
+    <div class="card card-ochre card-tight" style="--i:1">
+      <h3>Le style se paie en diversité</h3>
+      <p>0,266 pour le modèle de base, puis <span class="em">0,20 à 0,24</span> dans la plupart des configurations.</p>
+    </div>
+    <div class="card card-navy card-tight" style="--i:2">
+      <h3>Légère fuite du concept</h3>
+      <p>Les prompts de contrôle sans token se dégradent un peu : <span class="em">0,326 → 0,312</span> au rang 8.</p>
+    </div>
+  </div>
+
+</div>
+
+<p class="footer">Ould Cheikh El Moustaphe · Nadir · Zriba — EMSI 5IIR</p>
+<p class="pageno"></p>
+<aside>La courbe ocre en tirets est la preuve visuelle de la conclusion D : c'est la seule qui redescend. Les trois autres montent encore à 1,1, donc elles ne sont pas saturées. Aucune quasi-copie détectée, ce qui répond à la question de la mémorisation posée dans le cahier des charges.</aside>
+</section>

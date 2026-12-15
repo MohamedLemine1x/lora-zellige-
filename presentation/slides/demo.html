@@ -1,0 +1,40 @@
+<section id="demo" class="slide" data-transition="fade">
+<h2 class="title">Démonstration et reproductibilité</h2>
+
+<div style="display:flex; gap:48px; align-items:flex-start">
+
+  <div style="width:800px; display:flex; flex-direction:column; gap:24px">
+    <p class="eyebrow">APPLICATION GRADIO</p>
+    <div class="card" style="--i:0">
+      <h3>Tester la LoRA sans connaissance technique</h3>
+      <p>L’utilisateur saisit un prompt, règle <span class="em">l’intensité par curseur</span>, choisit le nombre de pas, le guidage et la graine.</p>
+      <p>Une case « comparer » produit en parallèle l’image <span class="em">sans</span> LoRA avec la même graine : l’avant/après se fait en direct devant le jury.</p>
+    </div>
+    <div class="card card-navy" style="--i:1">
+      <h3>Sous le capot</h3>
+      <p>Pipeline fp16, planificateur DPM-Solver, <span class="em">load_lora_weights</span> puis <span class="em">cross_attention_kwargs={"scale": s}</span>. L’adaptateur de 6 Mo est versionné dans le dépôt : la démo tourne depuis un simple clone.</p>
+    </div>
+  </div>
+
+  <div style="flex:1; display:flex; flex-direction:column; gap:24px">
+    <p class="eyebrow">REPRODUIRE L’EXPÉRIENCE DE BOUT EN BOUT</p>
+    <div style="background:#10293A; border-radius:12px; padding:26px 30px; display:flex; flex-direction:column; gap:10px">
+      <p style="font-family:'Courier New', monospace; font-size:24px; color:#AFC3CC">pip install -r requirements.txt</p>
+      <p style="font-family:'Courier New', monospace; font-size:24px; color:#AFC3CC">python src/prepare_dataset.py</p>
+      <p style="font-family:'Courier New', monospace; font-size:24px; color:#EAF1F2">python src/train_lora.py --set train.rank=8</p>
+      <p style="font-family:'Courier New', monospace; font-size:24px; color:#AFC3CC">python src/generate.py --baseline --scales 0.0 0.8 1.1</p>
+      <p style="font-family:'Courier New', monospace; font-size:24px; color:#AFC3CC">python src/evaluate.py --results results/&lt;nom&gt;</p>
+      <p style="font-family:'Courier New', monospace; font-size:24px; color:#D9A14A">python demo/app.py --lora models/zellige-lora-r8-s1000</p>
+    </div>
+    <div class="card card-ochre" style="--i:2">
+      <h3>Ce que livre le dépôt</h3>
+      <p>Arborescence exigée (<span class="em">src · configs · notebooks · data · results · demo · docs · report</span>), configuration unique surchargée en ligne de commande, graines fixées, six carnets dont un <span class="em">00_colab</span> qui déroule toute la chaîne.</p>
+    </div>
+  </div>
+
+</div>
+
+<p class="footer">Ould Cheikh El Moustaphe · Nadir · Zriba — EMSI 5IIR</p>
+<p class="pageno"></p>
+<aside>Point de prudence pour la démo : Gradio exige une session GPU interactive. Sur Kaggle en traitement par lots, le noyau s'arrête à la fin du script et le lien meurt avec lui. Nous lançons donc la démo depuis Colab avec --share.</aside>
+</section>

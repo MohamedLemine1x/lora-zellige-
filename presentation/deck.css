@@ -1,0 +1,381 @@
+/* Zellige-LoRA — soutenance EMSI
+   Palette : encre petrole, vert EMSI, ocre zellige, papier clair. */
+
+:root {
+  --ink: #10293A;
+  --ink-2: #1B3B50;
+  --soft: #4A5F6E;
+  --paper: #F6F8F7;
+  --card: #FDFEFD;
+  --line: #DCE4E1;
+  --green: #00643C;
+  --green-soft: #E8F1EC;
+  --ochre: #C07A1E;
+  --ochre-text: #8F5410;
+  --ochre-soft: #FAF0DF;
+  --on-dark: #EAF1F2;
+  --on-dark-soft: #AFC3CC;
+  --ochre-dark: #D9A14A;
+}
+
+body {
+  font-family: 'Inter', Arial, sans-serif;
+  color: var(--ink);
+  font-size: 32px;
+}
+
+section { counter-increment: page; }
+
+/* ---------- socles de slide ---------- */
+
+/* Rythme vertical : un seul pas de 36px entre les blocs d'une slide,
+   14px a l'interieur d'un couple intertitre + contenu (.head, .block),
+   48px entre deux colonnes. */
+
+.slide {
+  background: var(--paper);
+  padding: 128px 128px 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.slide-dark {
+  background: var(--ink);
+  color: var(--on-dark);
+  padding: 128px 128px 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+/* couple intertitre + titre, ou intertitre + contenu */
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* bloc d'une colonne : intertitre colle a son contenu */
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.cols {
+  display: flex;
+  gap: 48px;
+  align-items: flex-start;
+}
+
+.cols-stretch {
+  display: flex;
+  gap: 48px;
+  align-items: stretch;
+}
+
+.title {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 64px;
+  font-weight: 600;
+  color: var(--ink);
+  border-bottom: 3px solid var(--green);
+  padding-bottom: 22px;
+}
+
+.title-dark {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 64px;
+  font-weight: 600;
+  color: var(--on-dark);
+  border-bottom: 3px solid var(--ochre-dark);
+  padding-bottom: 22px;
+}
+
+.eyebrow {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: var(--green);
+}
+
+.eyebrow-ochre {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: var(--ochre-dark);
+}
+
+.sub {
+  font-size: 30px;
+  color: var(--soft);
+  line-height: 1.45;
+}
+
+.lead {
+  font-size: 36px;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+/* ---------- pied de page ---------- */
+
+.footer {
+  position: absolute;
+  left: 128px;
+  bottom: 64px;
+  font-size: 24px;
+  color: #7E8E96;
+}
+
+.footer-dark {
+  position: absolute;
+  left: 128px;
+  bottom: 64px;
+  font-size: 24px;
+  color: #7E939E;
+}
+
+.pageno {
+  position: absolute;
+  right: 128px;
+  bottom: 64px;
+  font-size: 24px;
+  color: #7E8E96;
+}
+
+.pageno-dark {
+  position: absolute;
+  right: 128px;
+  bottom: 64px;
+  font-size: 24px;
+  color: #7E939E;
+}
+
+.pageno::after { content: counter(page) " / 12"; }
+.pageno-dark::after { content: counter(page) " / 12"; }
+
+/* ---------- cartes ---------- */
+
+.cards {
+  display: flex;
+  gap: 28px;
+}
+
+.card {
+  flex: 1;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-top: 5px solid var(--green);
+  border-radius: 14px;
+  padding: 32px 32px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.card-ochre { border-top: 5px solid var(--ochre); }
+.card-navy { border-top: 5px solid var(--ink-2); }
+
+.card h3 {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--green);
+}
+
+.card-ochre h3 { color: var(--ochre-text); }
+.card-navy h3 { color: var(--ink-2); }
+
+.card p { font-size: 26px; color: var(--soft); line-height: 1.45; }
+.card ul { font-size: 26px; color: var(--soft); line-height: 1.5; padding-left: 28px; }
+.card .em { color: var(--ink); font-weight: 600; }
+
+/* carte sombre, pour les slides fond encre */
+
+.card-d {
+  flex: 1;
+  background: #16344A;
+  border: 1px solid #27465C;
+  border-left: 5px solid var(--ochre-dark);
+  border-radius: 14px;
+  padding: 30px 32px 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card-d h3 {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--on-dark);
+}
+
+.card-d p { font-size: 25px; color: var(--on-dark-soft); line-height: 1.45; }
+.card-d .em { color: var(--on-dark); font-weight: 600; }
+
+/* ---------- compteurs ---------- */
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 26px;
+}
+
+.kpi {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 30px 30px 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kpi .num {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 80px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--green);
+}
+
+.kpi .num-ochre { color: var(--ochre-text); }
+.kpi .lab { font-size: 24px; color: var(--soft); }
+
+/* ---------- tableaux ---------- */
+
+.tbl {
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 26px;
+  color: var(--ink);
+}
+
+.tbl th {
+  color: #F2F7F5;
+  font-weight: 600;
+}
+
+.tbl-sm { font-family: 'Inter', Arial, sans-serif; font-size: 24px; color: var(--ink); }
+.tbl-sm th { color: #F2F7F5; font-weight: 600; }
+
+/* ---------- chaine de traitement ---------- */
+
+.flow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.step {
+  flex: 1;
+  background: var(--card);
+  border: 2px solid var(--green);
+  border-radius: 12px;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.step-fill { background: var(--green); border: 2px solid var(--green); }
+.step-fill p { color: #F2F7F5; }
+.step p { font-size: 24px; text-align: center; color: var(--ink); }
+.step .small { font-size: 22px; color: var(--soft); }
+.step-fill .small { color: #CFE4DA; }
+
+.arrow { font-size: 30px; color: var(--green); }
+
+/* ---------- bandeaux ---------- */
+
+.band {
+  background: var(--green-soft);
+  border-left: 6px solid var(--green);
+  border-radius: 10px;
+  padding: 26px 32px;
+}
+
+.band p { font-size: 28px; color: var(--ink); line-height: 1.4; }
+
+.band-ochre {
+  background: var(--ochre-soft);
+  border-left: 6px solid var(--ochre);
+  border-radius: 10px;
+  padding: 26px 32px;
+}
+
+.band-ochre p { font-size: 28px; color: var(--ink); line-height: 1.4; }
+
+/* ---------- listes numerotees du sommaire ---------- */
+
+.toc {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px 48px;
+}
+
+.toc-item {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 26px 32px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.toc-num {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: #F2F7F5;
+  background: var(--green);
+  border-radius: 60px;
+  padding: 8px 22px;
+}
+
+.toc-item p { font-size: 30px; color: var(--ink); }
+
+/* ---------- couverture ---------- */
+
+.cover-band {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 560px;
+  height: 1080px;
+  background: #0B1F2D;
+}
+
+.cover-rule {
+  position: absolute;
+  left: 560px;
+  top: 0;
+  width: 6px;
+  height: 1080px;
+  background: var(--green);
+}
+
+/* ---------- animations ---------- */
+
+@keyframes rise {
+  from { opacity: 0; transform: translate(0, 26px); }
+}
+
+.card, .card-d, .kpi, .toc-item, .step {
+  animation: rise 420ms ease-out both;
+  animation-delay: calc(var(--i) * 90ms);
+}
+
+/* carte compacte, pour les slides denses */
+.card-tight {
+  padding: 22px 28px 26px;
+  gap: 10px;
+}
+
+.card-tight h3 { font-size: 28px; }
+.card-tight p { font-size: 25px; }

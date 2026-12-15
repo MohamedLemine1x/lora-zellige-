@@ -1,0 +1,50 @@
+<section id="donnees" class="slide" data-transition="fade">
+<h2 class="title">Jeu de données</h2>
+
+<div class="cols">
+
+  <div style="width:800px" class="block">
+    <p class="eyebrow">63 CANDIDATES, 39 RETENUES</p>
+    <table class="tbl-sm">
+      <tr style="background:#10293A"><th width="52%">Élément</th><th>Valeur</th></tr>
+      <tr><td>Collectées / retenues / écartées</td><td>63 / <b>39</b> / 24</td></tr>
+      <tr><td>Entraînement / généralisation</td><td>31 / 8</td></tr>
+      <tr><td>Résolution</td><td>512 × 512, centré</td></tr>
+      <tr><td>Licences</td><td>CC0, PD, CC BY, CC BY-SA</td></tr>
+      <tr><td>Token déclencheur</td><td>zlg style</td></tr>
+      <tr><td>Sources</td><td>Wikimedia Commons, équipe</td></tr>
+    </table>
+  </div>
+
+  <div style="flex:1" class="block">
+    <p class="eyebrow">BIAIS ASSUMÉS PLUTÔT QUE CACHÉS</p>
+    <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:24px">
+      <div class="card card-ochre" style="--i:0">
+        <h3>Déséquilibre</h3>
+        <p><span class="em">11 des 39</span> images viennent de la seule médersa Al-Attarine.</p>
+      </div>
+      <div class="card card-ochre" style="--i:1">
+        <h3>Cadrage</h3>
+        <p><span class="em">29 sur 39</span> sont des vues d’architecture ; 10 des gros plans.</p>
+      </div>
+      <div class="card card-navy" style="--i:2">
+        <h3>Provenance</h3>
+        <p>Fès et Meknès dominent, quelques pièces de Tlemcen.</p>
+      </div>
+      <div class="card card-navy" style="--i:3">
+        <h3>Qualité inégale</h3>
+        <p>Éclairage, netteté et balance des blancs varient.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="band">
+  <p><b>Filtrage en deux temps.</b> Côté minimal &lt; 512 px rejeté, quasi-doublons écartés par hash perceptuel dHash, puis relecture humaine. Les 24 écartées sont <b>déplacées, jamais supprimées</b>.</p>
+</div>
+
+<p class="footer">Ould Cheikh El Moustaphe · Nadir · Zriba — EMSI 5IIR</p>
+<p class="pageno"></p>
+<aside>Un seul concept, un seul token. Les images rejetées restent dans data/raw_rejected : le tri est réversible et un correcteur peut le vérifier. Le credits.csv versionné suffit à reconstituer tout le jeu.</aside>
+</section>

@@ -1,0 +1,29 @@
+<section id="resultats" class="slide" data-transition="fade">
+<h2 class="title">Résultats — quatre configurations comparées</h2>
+
+<div class="block">
+<p class="eyebrow">MESURES À L’INTENSITÉ RETENUE s = 0,8 · LE MODÈLE DE BASE DONNE UN STYLE DE 0,517</p>
+
+<table class="tbl">
+  <tr style="background:#10293A">
+    <th width="30%">Mesure</th><th>Rang 4</th><th>Rang 8</th><th>Rang 16</th><th>Rang 8, 2 000 pas</th>
+  </tr>
+  <tr><td>Paramètres entraînés</td><td>797 184</td><td><b>1 594 368</b></td><td>3 188 736</td><td>1 594 368</td></tr>
+  <tr><td>Capture du style</td><td>0,558</td><td><b>0,589</b></td><td>0,589</td><td>0,599</td></tr>
+  <tr><td>Respect du prompt (CLIP)</td><td>0,323</td><td><b>0,328</b></td><td>0,336</td><td>0,327</td></tr>
+  <tr><td>Mémorisation (max)</td><td>0,846</td><td><b>0,859</b></td><td>0,881</td><td>0,898</td></tr>
+  <tr><td>Diversité</td><td>0,222</td><td><b>0,239</b></td><td>0,213</td><td>0,225</td></tr>
+  <tr><td>Durée d’entraînement</td><td>38,1 min</td><td><b>38,1 min</b></td><td>38,2 min</td><td>75,6 min</td></tr>
+  <tr><td>Pic de VRAM</td><td>4,15 Go</td><td><b>4,16 Go</b></td><td>4,19 Go</td><td>4,16 Go</td></tr>
+  <tr><td>Perte finale</td><td>0,113</td><td><b>0,113</b></td><td>0,112</td><td>0,130</td></tr>
+</table>
+</div>
+
+<div class="band">
+  <p><b>Configuration retenue : rang 8, 1 000 pas, intensité 0,8.</b> Meilleur compromis entre capture du style (0,589), respect du texte (0,328), mémorisation contenue (0,859), coût (38 minutes) et marge avant le surapprentissage.</p>
+</div>
+
+<p class="footer">Ould Cheikh El Moustaphe · Nadir · Zriba — EMSI 5IIR</p>
+<p class="pageno"></p>
+<aside>Les chiffres en gras sont la configuration que nous retenons. Noter la dernière colonne : 2 000 pas gagnent 0,010 de style mais dégradent la perte finale et le respect du prompt. Tous ces chiffres sont relus depuis comparison.md et les train_log.json du dépôt.</aside>
+</section>

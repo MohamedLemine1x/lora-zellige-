@@ -1,0 +1,545 @@
+% Zellige-LoRA — rapport de projet (EMSI, IA générative visuelle)
+% Compilation : latexmk -pdf rpt-rapport.tex
+\documentclass[a4paper,10pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english,french]{babel}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{emsigreen}{RGB}{0,100,60}
+
+% ---------------------------------------------------------------- en-têtes
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Zellige-LoRA}
+\fancyhead[R]{\small EMSI -- Projet IA générative visuelle}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ---------------------------------------------------------------- titres
+\titleformat{\section}{\color{emsigreen}\Large\bfseries}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\color{emsigreen}\large\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\color{emsigreen}\normalsize\bfseries}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.4\baselineskip}{0.6\baselineskip}
+
+\newcommand{\sectionrule}{\vspace{-0.9\baselineskip}{\color{emsigreen}\rule{\textwidth}{0.8pt}}\vspace{0.2\baselineskip}}
+
+\captionsetup{font=small,labelfont=bf,labelsep=endash}
+\setlist[itemize]{leftmargin=1.6em,itemsep=0.15em,topsep=0.3em}
+\setlist[enumerate]{leftmargin=1.9em,itemsep=0.15em,topsep=0.3em}
+\renewcommand{\labelitemi}{---}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{gray!8},
+  frame=single,
+  rulecolor=\color{gray!40},
+  framesep=4pt,
+  breaklines=true,
+  columns=flexible,
+  keywordstyle=\color{emsigreen},
+  commentstyle=\color{gray!90}\itshape,
+  showstringspaces=false,
+  captionpos=t,
+  aboveskip=0.6\baselineskip,
+}
+
+\newcommand{\person}[2]{#1~\textsc{#2}}
+
+% bibliographie sans titre propre : le titre est posé à la main (section étoilée + filet)
+\makeatletter
+\renewenvironment{thebibliography}[1]{%
+  \list{\@biblabel{\@arabic\c@enumiv}}%
+       {\settowidth\labelwidth{\@biblabel{#1}}%
+        \leftmargin\labelwidth \advance\leftmargin\labelsep
+        \usecounter{enumiv}\let\p@enumiv\@empty
+        \renewcommand\theenumiv{\@arabic\c@enumiv}}%
+  \sloppy\clubpenalty4000\@clubpenalty\clubpenalty\widowpenalty4000%
+  \sfcode`\.\@m}
+  {\def\@noitemerr{\@latex@warning{Empty `thebibliography' environment}}%
+   \endlist}
+\makeatother
+
+\begin{document}
+
+% ================================================================ couverture
+\begin{titlepage}
+\thispagestyle{empty}
+\noindent\includegraphics[width=5.35cm]{logo-emsi.png}\\[0.3em]
+{\color{emsigreen}\rule{\textwidth}{1.2pt}}
+
+\vspace{2.2cm}
+\begin{center}
+  {\large\bfseries Projet d'Intelligence Artificielle Générative Visuelle}\\[0.8em]
+  {\large Rapport de projet}\\[2.2cm]
+
+  {\color{emsigreen}\fontsize{24.8}{30}\selectfont\bfseries Zellige-LoRA}\\[1.1em]
+  {\color{emsigreen}\fontsize{17.2}{21}\selectfont Adapter un modèle texte-image\\[0.2em] à l'ornement marocain}\\[1.3em]
+  {\large\itshape Spécialisation de Stable Diffusion 1.5 par LoRA\\[0.2em]
+   avec 39 images libres de droits et 38 minutes de GPU}
+\end{center}
+
+\vspace{2.0cm}
+\noindent\hspace{1.2cm}%
+\begin{minipage}{\dimexpr\textwidth-1.2cm\relax}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{3.6cm}p{9.6cm}@{}}
+\textbf{Réalisé par :} & \person{Mohamed Lemine}{Ould Cheikh El Moustaphe}\\
+                       & \person{Aymen}{Nadir}\\
+                       & \person{Sami}{Zriba}\\[0.9em]
+\textbf{Encadrant :}   & \person{Pr. Mohammed}{El Hassouni}\\[0.9em]
+\textbf{Sujet :}       & Projet 5 -- Adapter un modèle texte-image avec LoRA\\
+\end{tabular}
+\end{minipage}
+
+\vfill
+\noindent{\color{emsigreen}\rule{\textwidth}{1.2pt}}\\[0.3em]
+\centerline{\small École Marocaine des Sciences de l'Ingénieur -- EMSI}
+\end{titlepage}
+
+% ================================================================ résumé
+\setcounter{page}{2}
+\renewcommand{\thepage}{\roman{page}}
+
+\section*{\color{emsigreen}Résumé}
+\sectionrule
+\addcontentsline{toc}{section}{Résumé}
+
+Les modèles de diffusion texte-image comme Stable Diffusion savent dessiner presque n'importe quoi, mais mal ce qu'ils ont peu vu : à la requête «~zellige marocain~», ils produisent un carrelage vaguement oriental, sans la géométrie stricte des entrelacs réels. Réentraîner un modèle de près de 860 millions de paramètres est hors de portée d'un projet étudiant (plusieurs jours de GPU).
+
+Ce rapport présente \emph{Zellige-LoRA}, un projet qui spécialise Stable Diffusion 1.5 sur l'ornement marocain grâce à \textbf{LoRA} (\emph{Low-Rank Adaptation}). Le modèle est gelé ; seules de petites matrices greffées dans les couches d'attention sont entraînées, soit \textbf{0,19~\%} des paramètres. Le jeu d'entraînement compte \textbf{39 images} sous licence libre (31 pour l'entraînement, 8 réservées à la généralisation), sélectionnées parmi 63 candidates et légendées à la main.
+
+Nous avons comparé quatre configurations (rangs 4, 8, 16 et 8 avec 2\,000 pas) sur quatre mesures chiffrées : respect du texte, capture du style, risque de mémorisation et diversité. Quatre conclusions ressortent : (A) le tri des données pèse plus que les hyperparamètres ; (B) le rang ne coûte presque rien en GPU ; (C) le rang 8 est le point d'équilibre ; (D) doubler les pas double le coût pour un gain négligeable et dégrade le modèle à forte intensité. Aucune quasi-copie n'a été détectée sur 512 images générées. Tout l'entraînement tient sur un GPU de 12\,Go (pic mesuré : 4,16\,Go).
+
+\medskip
+\noindent\textbf{Mots-clés :} diffusion, Stable Diffusion, LoRA, zellige, fine-tuning efficace, CLIP, surapprentissage.
+
+\vspace{2.2em}
+
+\section*{\color{emsigreen}Abstract}
+\sectionrule
+\addcontentsline{toc}{section}{Abstract}
+
+\begin{otherlanguage}{english}
+Text-to-image diffusion models such as Stable Diffusion can draw almost anything, but they draw poorly what they have seldom seen: prompted with \emph{Moroccan zellige}, they return a vaguely oriental tiling that lacks the strict geometry of real interlacing patterns. Retraining a model of nearly 860 million parameters is out of reach for a student project (several GPU-days).
+
+This report presents \emph{Zellige-LoRA}, a project that specialises Stable Diffusion 1.5 on Moroccan ornament using \textbf{LoRA} (Low-Rank Adaptation). The base model stays frozen; only small matrices grafted into the attention layers are trained, that is \textbf{0.19\%} of the parameters. The training set holds \textbf{39 freely licensed images} (31 for training, 8 held out for generalisation), selected from 63 candidates and captioned by hand.
+
+We compared four configurations (ranks 4, 8, 16, and rank 8 with 2{,}000 steps) against four quantitative measures: prompt fidelity, style capture, memorisation risk and diversity. Four conclusions emerge: (A) curating the data matters more than tuning hyperparameters; (B) rank costs almost nothing in GPU time; (C) rank 8 is the sweet spot; (D) doubling the number of steps doubles the cost for a negligible gain and degrades the model at high LoRA strength. No near-duplicate of a training image was detected across 512 generated images. The whole training run fits on a 12\,GB GPU (measured peak: 4.16\,GB).
+
+\medskip
+\noindent\textbf{Keywords:} diffusion, Stable Diffusion, LoRA, zellige, parameter-efficient fine-tuning, CLIP, overfitting.
+\end{otherlanguage}
+
+\clearpage
+\section*{\color{emsigreen}Table des matières}
+\sectionrule
+\vspace{-1.2\baselineskip}
+\renewcommand{\contentsname}{}
+\tableofcontents
+
+\clearpage
+\setcounter{page}{4}
+\renewcommand{\thepage}{\arabic{page}}
+
+% ================================================================ 1
+\section{Introduction : problème et objectif}
+\sectionrule
+
+\subsection{Contexte}
+Les modèles de diffusion latente \cite{rombach} génèrent des images à partir d'un texte. Entraînés sur des milliards de couples image/texte, ils sont généralistes. Leur point faible est la \emph{longue traîne} : un domaine culturel précis, rare dans les données d'origine, est rendu de manière approximative. Le zellige en est un bon exemple. C'est une mosaïque de céramique émaillée, découpée à la main, dont les motifs suivent des règles géométriques rigoureuses (étoiles à huit branches, entrelacs, symétries). Un modèle généraliste en donne une image floue de cette rigueur.
+
+\subsection{Problème}
+Comment spécialiser un grand modèle texte-image sur un domaine précis lorsque l'on dispose de :
+\begin{itemize}
+  \item moins de 50 images, toutes sous licence compatible ;
+  \item un seul GPU de 12\,Go de VRAM au maximum (Google Colab ou Kaggle) ;
+  \item quelques heures de calcul par semaine ?
+\end{itemize}
+Un réentraînement complet de Stable Diffusion 1.5 (environ 860\,M de paramètres dans l'UNet) est exclu : mémoire, temps et risque d'oubli catastrophique.
+
+\subsection{Objectifs}
+Le cahier des charges du Projet 5 demande de : (i) rassembler 20 à 50 images autorisées et bien légendées ; (ii) entraîner une première LoRA simple ; (iii) comparer plusieurs rangs et nombres d'étapes ; (iv) évaluer le respect du texte, le coût et le surapprentissage. Le but n'est pas le zellige en soi, mais de \textbf{démontrer et mesurer} qu'une spécialisation efficace est possible avec très peu de données et de calcul. Le zellige sert de terrain d'essai : le style est visuellement tranché (on voit tout de suite si cela fonctionne) et les images libres existent sur Wikimedia Commons.
+
+\subsection{Contributions et organisation du rapport}
+Nous livrons : un dépôt GitHub reproductible (code, configurations, notebooks), un adaptateur LoRA de 6\,Mo, une évaluation chiffrée sur 4 configurations, une démonstration Gradio et une réflexion éthique. Le rapport suit le plan : données (chapitre~2), méthode (3), protocole d'évaluation (4), résultats (5), démonstration (6), éthique et limites (7) et conclusion (8).
+
+% ================================================================ 2
+\section{Données}
+\sectionrule
+
+\subsection{Collecte et licences}
+Le jeu est constitué uniquement d'images sous licence \textbf{CC0, domaine public, CC BY ou CC BY-SA}, ou de photographies de l'équipe. Le script \texttt{data/download\_commons.py} interroge l'API de Wikimedia Commons, \emph{rejette automatiquement toute autre licence} et consigne pour chaque image l'auteur, la licence et l'URL dans \texttt{data/raw/credits.csv} (colonnes \texttt{file}, \texttt{title}, \texttt{author}, \texttt{license}, \texttt{license\_code}, \texttt{source\_url}, \texttt{query}). Ce fichier, seul élément de données versionné avec les légendes, suffit à reconstituer le jeu.
+
+Un point pratique mérite d'être signalé : beaucoup de catégories Commons «~évidentes~» sont vides. \texttt{Category:Zellige} ne contient aucun fichier ; c'est \texttt{Category:Zellij} qui est peuplée. Le script descend donc dans les sous-catégories (option \texttt{-{}-depth}, 2 par défaut), et l'option \texttt{-{}-find-categories} aide à trouver les candidates. Les images CC BY-SA imposent le partage à l'identique des œuvres dérivées, ce que nous mentionnons ici.
+
+\subsection{Tri et filtrage}
+Soixante-trois images ont été collectées ; \textbf{39 ont été retenues} et \textbf{24 écartées}. Les images écartées sont \emph{déplacées} dans \texttt{data/raw\_rejected/}, jamais supprimées : le tri reste vérifiable et réversible. Le filtrage combine deux étapes.
+
+\paragraph{Filtrage automatique (\texttt{src/prepare\_dataset.py})}
+\begin{enumerate}
+  \item rejet des images dont le côté minimal est inférieur à 512\,px ;
+  \item suppression des quasi-doublons par \textbf{hash perceptuel dHash} : l'image est réduite à $9\times8$ pixels en niveaux de gris, puis chaque bit encode si un pixel est plus clair que son voisin de droite. Deux images dont la distance de Hamming des hashs est $\le 6$ sont considérées comme doublons ;
+  \item recadrage centré carré puis redimensionnement à $512 \times 512$ (Lanczos), correction de l'orientation EXIF.
+\end{enumerate}
+
+\paragraph{Relecture manuelle}
+Une relecture humaine a écarté les images hors sujet, floues, filigranées ou montrant des personnes identifiables. Les motifs de rejet sont :
+\begin{itemize}
+  \item \textbf{personnes identifiables} (scènes de rue, portraits) ;
+  \item \textbf{autre tradition décorative} : carreaux persans (Iran) et ouzbeks (Boukhara), qui ressemblent au zellige sans en être ;
+  \item \textbf{autre médium} : cinq gravures du \emph{Grammar of Ornament} d'Owen Jones, illustrations plates et non photographies ;
+  \item pastiches modernes (pavillon Epcot), photographie en noir et blanc, image composite.
+\end{itemize}
+Conserver ces images revenait à demander au modèle d'apprendre plusieurs styles à la fois, ce que le cahier des charges interdit explicitement.
+
+\begin{table}[htbp]
+\centering
+\caption{Bilan du jeu de données (source : \texttt{data/DATA\_CARD.md}).}
+\begin{tabular}{@{}lp{9.6cm}@{}}
+\toprule
+\textbf{Élément} & \textbf{Valeur}\\
+\midrule
+Concept & zellige et portes traditionnelles marocaines (un seul concept)\\
+Token déclencheur & \texttt{zlg style}\\
+Images collectées / retenues / écartées & 63 / \textbf{39} / 24\\
+Entraînement / généralisation & 31 / 8\\
+Résolution & $512 \times 512$, recadrage centré\\
+Licences acceptées & CC0, domaine public, CC BY, CC BY-SA\\
+Sources & Wikimedia Commons, Openverse, photographies de l'équipe\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Légendes : le point décisif}
+Un diffuseur apprend comme «~style~» \textbf{tout ce qui n'est pas écrit dans la légende}. Si les 39 images portent la même légende, le modèle range la couleur, le lieu et le cadrage dans le même sac que le motif. Nous décrivons donc ce qui varie (support, couleur, lieu, cadrage) et laissons le style au token déclencheur \texttt{zlg style}, un identifiant arbitraire qui n'est pas un nom d'artiste. Exemples tirés de \texttt{captions.csv} :
+
+\begin{lstlisting}
+a photo of a zlg style tiled dado in a madrasa courtyard, ochre and red
+a close-up photo of a zlg style tile pattern, interlacing stars, ochre and green
+a photo of a zlg style tiled wall under a carved arch, Fez, ochre and blue
+\end{lstlisting}
+
+Trois outils ont été utilisés : un jet par défaut (\texttt{prepare\_dataset.py}), une version variée construite à partir des titres Wikimedia (\texttt{captions\_from\_titles.py}, sans GPU) et des suggestions BLIP (\texttt{caption.py}). Les trois exigent une relecture ; le CSV existant reste la source de vérité et n'est jamais écrasé par le script de préparation. Les 39 légendes ont été relues à la main.
+
+\subsection{Biais et limites du jeu}
+Nous les assumons plutôt que de les cacher :
+\begin{itemize}
+  \item \textbf{Déséquilibre par monument} : 11 des 39 images viennent de la seule médersa Al-Attarine de Fès. Le modèle risque d'apprendre «~ce mur-là~» autant que «~le zellige~».
+  \item \textbf{Cadrage} : 29 images sur 39 sont des vues d'architecture où le zellige n'occupe qu'un bandeau ; seulement 10 sont des gros plans de motif.
+  \item \textbf{Provenance} : Fès et Meknès dominent, avec quelques pièces de Tlemcen.
+  \item \textbf{Qualité inégale} : éclairage, netteté et balance des blancs varient.
+\end{itemize}
+
+% ================================================================ 3
+\section{Méthode}
+\sectionrule
+
+\subsection{Modèle de base}
+Nous utilisons \texttt{stable-diffusion-v1-5/stable-diffusion-v1-5}, un modèle de diffusion latente $512 \times 512$ composé de trois blocs : un auto-encodeur variationnel (VAE), un encodeur de texte CLIP et un UNet de débruitage. À l'entraînement, seul l'UNet reçoit des paramètres adaptables ; VAE et encodeur de texte restent gelés. Le dépôt \texttt{runwayml/stable-diffusion-v1-5} a été retiré de Hugging Face par son auteur ; l'identifiant canonique ci-dessus le remplace.
+
+\subsection{Principe de LoRA}
+Pour une matrice de poids préentraînée $W_0 \in \mathbb{R}^{d\times k}$, LoRA \cite{hu} gèle $W_0$ et apprend une mise à jour de rang faible :
+\begin{equation}
+W = W_0 + \frac{\alpha}{r}\,BA, \qquad B \in \mathbb{R}^{d\times r},\ A \in \mathbb{R}^{r\times k},\ r \ll \min(d,k).
+\end{equation}
+Au lieu de $d \times k$ paramètres, on n'en entraîne que $r(d+k)$. Le \textbf{rang} $r$ fixe la capacité de l'adaptation ; $\alpha$ règle son échelle. Nous posons $\alpha = r$ pour garder une échelle d'adaptation comparable entre rangs. La matrice $A$ est initialisée par une loi gaussienne et $B$ par zéro : au départ, le modèle est strictement identique au modèle de base. À l'inférence, un coefficient d'\textbf{intensité} $s$ pondère la greffe : $W = W_0 + s\,\frac{\alpha}{r}BA$, avec $s = 0$ qui redonne le modèle de base. Cet interrupteur, réglable sans réentraîner, fonde la démonstration.
+
+\subsection{Modules ciblés}
+Les matrices LoRA sont greffées sur les projections des couches d'attention de l'UNet : \texttt{to\_q}, \texttt{to\_k}, \texttt{to\_v} et \texttt{to\_out.0}. Pour le rang 8, cela représente \textbf{1\,594\,368 paramètres entraînables, soit 0,19\,\%} du modèle.
+
+\begin{table}[htbp]
+\centering
+\caption{Configuration d'entraînement de référence (\texttt{configs/base.yaml}).}
+\begin{tabular}{@{}lp{9.2cm}@{}}
+\toprule
+\textbf{Paramètre} & \textbf{Valeur}\\
+\midrule
+Rang / alpha / dropout & 8 / 8 / 0\\
+Modules ciblés & \texttt{to\_q}, \texttt{to\_k}, \texttt{to\_v}, \texttt{to\_out.0}\\
+Encodeur de texte entraîné & non\\
+Optimiseur & AdamW, lr $= 10^{-4}$, échauffement de 50 pas, plateau constant\\
+Batch & 1, accumulation de gradient 4 (batch effectif 4)\\
+Précision / mémoire & fp16, \emph{gradient checkpointing}\\
+Pas d'entraînement & 1\,000 (checkpoint tous les 250)\\
+Normes & écrêtage du gradient à 1,0\\
+Augmentation & retournement horizontal aléatoire\\
+Graine & 1234\\
+Matériel & Kaggle, GPU Tesla T4\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Boucle d'entraînement}
+L'entraînement (\texttt{src/train\_lora.py}, basé sur \texttt{diffusers} et \texttt{peft}) minimise la perte de débruitage standard. À chaque itération :
+\begin{enumerate}
+  \item une image est encodée par le VAE en un latent $z_0$, normalisé par le facteur d'échelle ;
+  \item un pas de temps $t$ et un bruit $\varepsilon \sim \mathcal{N}(0, I)$ sont tirés ;
+  \item on forme le latent bruité $z_t = \sqrt{\bar\alpha_t}\,z_0 + \sqrt{1-\bar\alpha_t}\,\varepsilon$ ;
+  \item l'UNet, conditionné par l'embedding CLIP de la légende, prédit le bruit ;
+  \item la perte $\mathcal{L} = \mathbb{E}\,\|\varepsilon - \varepsilon_\theta(z_t,t,c)\|_2^2$ est rétropropagée dans les seules matrices LoRA.
+\end{enumerate}
+Une pondération optionnelle \emph{Min-SNR} ($\gamma$ configurable, désactivée ici) est disponible. L'unet est maintenu en fp32 pour les poids entraînables, avec une précision mixte fp16 pour le calcul, ce qui stabilise l'optimisation sur une T4. Le script sauvegarde l'adaptateur, la configuration figée et un journal \texttt{train\_log.json} (pertes, durée, pic de VRAM) qui alimente l'évaluation du coût.
+
+\begin{lstlisting}[caption={Greffe LoRA sur l'UNet (extrait de \texttt{train\_lora.py}).}]
+lora_cfg = LoraConfig(
+    r=rank, lora_alpha=int(cfg.train.lora_alpha),
+    lora_dropout=float(cfg.train.lora_dropout),
+    init_lora_weights="gaussian",
+    target_modules=["to_q", "to_k", "to_v", "to_out.0"],
+)
+unet.add_adapter(lora_cfg) # VAE, texte et UNet de base restent geles
+\end{lstlisting}
+
+\subsection{Organisation logicielle et reproductibilité}
+Le dépôt suit l'arborescence exigée : \texttt{src/} (code réutilisable), \texttt{configs/} (paramètres), \texttt{notebooks/}, \texttt{data/}, \texttt{results/}, \texttt{demo/}, \texttt{docs/} et \texttt{report/}. Toute la configuration vit dans \texttt{configs/base.yaml} et se surcharge en ligne de commande (\texttt{-{}-set train.rank=16}), ce qui rend chaque expérience traçable. Le script \texttt{sweep.py} lance la grille rang $\times$ étapes (12 runs en mode complet, 4 en mode minimal), génère les images puis appelle l'évaluation. Les graines sont fixées (\texttt{seed\_everything}) pour la comparaison avant/après.
+
+\begin{lstlisting}[caption={Reproduire un entraînement.}]
+pip install -r requirements.txt
+python src/prepare_dataset.py
+python src/train_lora.py --set train.rank=8 train.max_steps=1000
+python src/generate.py --lora runs/<nom> --baseline --scales 0.0 0.5 0.8 1.1
+python src/evaluate.py --results results/<nom>
+\end{lstlisting}
+
+% ================================================================ 4
+\section{Protocole d'évaluation}
+\sectionrule
+
+\subsection{Prompts d'évaluation}
+Huit prompts (\texttt{configs/prompts\_eval.txt}) en trois groupes, chacun généré avec quatre graines fixes (10 à 13), 30 pas de débruitage, guidage 7,5 et le planificateur DPM-Solver :
+\begin{itemize}
+  \item \textbf{Groupe A -- fidélité au style} (3 prompts) : mur carrelé en étoile géométrique, sol en mosaïque à entrelacs, porte en bois sculptée ;
+  \item \textbf{Groupe B -- généralisation} (3 prompts) : combinaisons jamais vues, comme une fontaine carrelée dans une cour, un motif sur une tasse, un ornement sur un bateau en bois ;
+  \item \textbf{Groupe C -- contrôle} (2 prompts, \emph{sans} token) : le modèle doit rester générique, ce qui teste une éventuelle fuite du concept.
+\end{itemize}
+Chaque configuration est évaluée à quatre intensités $s \in \{0;\,0{,}5;\,0{,}8;\,1{,}1\}$, soit 128 images par run et 512 images pour les quatre runs.
+
+\subsection{Mesures}
+Toutes les mesures utilisent CLIP ViT-B/32 (\texttt{laion2b\_s34b\_b79k}) via \texttt{open\_clip} et des embeddings normalisés.
+
+\noindent\textbf{Score CLIP (respect du texte)} \quad similarité cosinus image/prompt ; plus haut est mieux. Reporté séparément pour les prompts avec token et pour les prompts de contrôle.\\
+\textbf{Capture du style} \quad similarité entre l'image générée et le \emph{centroïde} des embeddings du jeu d'entraînement : «~à quel point le style est attrapé~».\\
+\textbf{Mémorisation (plus proche voisin)} \quad similarité maximale avec \emph{une} image d'entraînement ; au-delà de 0,95, l'image est une quasi-copie, signal de surapprentissage. La mesure est faite aussi sur les 8 images réservées.\\
+\textbf{Diversité} \quad $1-$ similarité moyenne hors diagonale entre images d'un même prompt ; proche de 0, c'est un effondrement des modes.\\
+\textbf{Coût} \quad durée totale, secondes par pas, pic de VRAM, nombre de paramètres, relus depuis \texttt{train\_log.json}.
+
+\subsection{Limites de CLIP}
+Ces métriques sont des approximations. Un score CLIP de l'ordre de 0,33 varie peu entre configurations et ne remplace pas l'œil : il ne «~voit~» pas la rigueur géométrique d'une étoile à huit branches. La similarité au centroïde mélange style et contenu (une image carrelée bleue sera proche d'un jeu majoritairement bleu). Enfin, huit prompts $\times$ quatre graines restent un échantillon modeste. C'est pourquoi nous confrontons toujours les chiffres aux grilles visuelles à graine fixe.
+
+% ================================================================ 5
+\section{Résultats}
+\sectionrule
+
+\subsection{Avant/après à graine fixe}
+La comparaison la plus parlante fixe le prompt et la graine : le bruit initial est identique, seule l'intensité de la LoRA change. On observe l'apparition progressive de la géométrie en étoile à huit branches et de la palette caractéristique. Les grilles correspondantes sont fournies dans le dépôt (\texttt{results/grille/*/compare\_p*.png}).
+
+\subsection{Tableau comparatif}
+Le tableau~\ref{tab:comp} reprend les mesures à l'intensité retenue $s = 0{,}8$ ; le modèle de base ($s = 0$) donne un style de 0,517 et un respect du prompt de 0,330.
+
+\begin{table}[htbp]
+\centering
+\caption{Résultats à $s = 0{,}8$ (source : \texttt{results/grille/comparison.md}).}
+\label{tab:comp}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \textbf{Rang 4} & \textbf{Rang 8} & \textbf{Rang 16} & \textbf{Rang 8, 2\,000 pas}\\
+\midrule
+Paramètres entraînés    & 797\,184 & \textbf{1\,594\,368} & 3\,188\,736 & 1\,594\,368\\
+Capture du style        & 0,558 & \textbf{0,589} & 0,589 & 0,599\\
+Respect du prompt (CLIP)& 0,323 & \textbf{0,328} & 0,336 & 0,327\\
+Mémorisation (max)      & 0,846 & \textbf{0,859} & 0,881 & 0,898\\
+Diversité               & 0,222 & \textbf{0,239} & 0,213 & 0,225\\
+Durée d'entraînement    & 38,1 min & \textbf{38,1 min} & 38,2 min & 75,6 min\\
+Pic de VRAM             & 4,15\,Go & \textbf{4,16\,Go} & 4,19\,Go & 4,16\,Go\\
+Perte finale            & 0,113 & \textbf{0,113} & 0,112 & 0,130\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=11cm, height=6.4cm,
+  xlabel={Intensité LoRA}, ylabel={Capture du style},
+  xmin=-0.03, xmax=1.15, ymin=0.5, ymax=0.64,
+  xtick={0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1,1.1},
+  ytick={0.5,0.55,0.6},
+  legend pos=north west, legend style={font=\small, draw=black},
+  tick label style={font=\small}, label style={font=\small},
+  grid=none,
+]
+\addplot[mark=o, color=teal] coordinates {(0,0.517) (0.5,0.537) (0.8,0.558) (1.1,0.577)};
+\addlegendentry{rang 4}
+\addplot[mark=square, color=orange!80!black] coordinates {(0,0.517) (0.5,0.561) (0.8,0.589) (1.1,0.616)};
+\addlegendentry{rang 8}
+\addplot[mark=triangle*, color=emsigreen] coordinates {(0,0.517) (0.5,0.562) (0.8,0.589) (1.1,0.625)};
+\addlegendentry{rang 16}
+\addplot[mark=diamond, color=purple!70] coordinates {(0,0.517) (0.5,0.561) (0.8,0.599) (1.1,0.591)};
+\addlegendentry{rang 8 / 2000 pas}
+\end{axis}
+\end{tikzpicture}
+\caption{Capture du style selon l'intensité. Seul le run à 2\,000 pas redescend à $s = 1{,}1$ ($0{,}599 \rightarrow 0{,}591$) : signe de surapprentissage.}
+\end{figure}
+
+\subsection{Quatre conclusions}
+
+\subsubsection{A -- Le travail sur les données pèse plus que les hyperparamètres}
+À rang et nombre de pas identiques, le tri des images et la relecture des légendes renversent le résultat. Avec 19 images non triées et des légendes identiques, la capture du style \emph{décroît} avec l'intensité ($0{,}533 \rightarrow 0{,}505$) : la LoRA dégrade le modèle. Avec 39 images triées et 39 légendes distinctes, elle \emph{croît} ($0{,}517 \rightarrow 0{,}616$). C'est le résultat le plus fort du projet.
+
+\begin{table}[htbp]
+\centering
+\caption{Effet du soin apporté aux données (rang 8). Source : \texttt{results/essai\_rapide} et \texttt{results/grille}.}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Capture du style} & $s = 0$ & $s = 1{,}1$\\
+\midrule
+19 images non triées, légendes identiques & 0,533 & 0,505 (décroît)\\
+39 images triées, 39 légendes distinctes & 0,517 & 0,616 (croît)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Les deux lignes ne diffèrent pas seulement par les données : le premier essai est aussi un run court (200 pas). La comparaison indique donc une tendance, non une mesure isolée de l'effet des données seules.
+
+\subsubsection{B -- Le rang ne coûte presque rien}
+Que l'adaptateur compte 797\,k ou 3,19\,M de paramètres, l'entraînement dure 38 minutes et occupe environ 4,16\,Go. Le coût est porté par le \textbf{nombre de pas} (2,28\,s/pas), non par le rang. Choisir un petit rang pour «~économiser du GPU~» n'a donc aucun sens ici.
+
+\subsubsection{C -- Le rang 8 est le point d'équilibre}
+De 4 à 8, la capture du style gagne $+0{,}031$. De 8 à 16, \textbf{rien} (0,589 dans les deux cas), alors que la mémorisation monte de 0,859 à 0,881 : on paie un risque sans acheter de qualité. Le rang 16 obtient certes le meilleur respect du prompt (0,336), mais l'écart reste faible au regard de la variabilité de CLIP.
+
+\subsubsection{D -- Doubler les pas ne paie pas}
+2\,000 pas coûtent le double (75,6 contre 38,1 minutes) pour $+0{,}010$ de style. Pire, à $s = 1{,}1$ ce run \textbf{se dégrade} : respect du prompt à 0,306, le plus mauvais de la grille, et capture du style qui redescend de 0,599 à 0,591. La perte finale est aussi plus élevée (0,130 contre 0,113). C'est du surapprentissage visible dans les chiffres, ce que le sujet demande précisément d'étudier.
+
+\subsection{Surapprentissage, diversité et fuite du concept}
+\begin{itemize}
+  \item \textbf{Aucune quasi-copie} sur les 512 images générées : la similarité au plus proche voisin d'entraînement plafonne à 0,900, sous le seuil de 0,95. Le modèle a appris un style, pas des images. Cette similarité monte toutefois avec le rang et le nombre de pas sans franchir le seuil, ce qui justifie de ne pas viser plus haut.
+  \item \textbf{Le style se paie en diversité} : 0,266 pour le modèle de base, puis entre 0,20 et 0,24 dans la plupart des configurations dès que la LoRA s'applique. Seul le run à 2\,000 pas remonte à 0,270 à $s = 1{,}1$, en même temps que son respect du prompt s'effondre : une variété de sorties qui ne traduit pas un meilleur modèle.
+  \item \textbf{Fuite du concept} : les prompts de contrôle sans token se dégradent légèrement ($0{,}326 \rightarrow 0{,}312$ pour le rang 8) ; le concept déborde un peu sur les prompts génériques.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Rang 8, 1\,000 pas : effet de l'intensité (source : \texttt{results/grille}).}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$s$ & \textbf{CLIP prompt} & \textbf{Style} & \textbf{CLIP contrôle} & \textbf{NN moy.} & \textbf{NN max} & \textbf{Diversité}\\
+\midrule
+0,0 & 0,330 & 0,517 & 0,326 & 0,616 & 0,872 & 0,266\\
+0,5 & 0,331 & 0,561 & 0,314 & 0,655 & 0,846 & 0,231\\
+0,8 & 0,328 & 0,589 & 0,312 & 0,678 & 0,859 & 0,239\\
+1,1 & 0,318 & 0,616 & 0,303 & 0,703 & 0,872 & 0,239\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Coût}
+Les six entraînements menés (l'essai rapide, le run de référence et les quatre runs de la grille) totalisent \textbf{3,88\,h de GPU}, pour un quota de 30\,h par semaine ; les quatre runs comparés au tableau~\ref{tab:cout} en représentent 3,17\,h. Le pic de VRAM (4,16\,Go) reste très sous la limite de 12\,Go. Le réentraînement complet du modèle aurait demandé plusieurs jours-GPU ; l'adaptateur retenu pèse environ 6\,Mo.
+
+\begin{table}[htbp]
+\centering
+\caption{Coût mesuré par configuration (T4, source : \texttt{train\_log.json}).}
+\label{tab:cout}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Run} & \textbf{Pas} & \textbf{Durée} & \textbf{s/pas} & \textbf{VRAM}\\
+\midrule
+Rang 4  & 1\,000 & 38,1 min & 2,28 & 4,15\,Go\\
+Rang 8  & 1\,000 & 38,1 min & 2,28 & 4,16\,Go\\
+Rang 16 & 1\,000 & 38,2 min & 2,29 & 4,19\,Go\\
+Rang 8  & 2\,000 & 75,6 min & 2,27 & 4,16\,Go\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Configuration retenue}
+Nous retenons le \textbf{rang 8, 1\,000 pas, intensité 0,8}. C'est le meilleur compromis entre capture du style (0,589), respect du texte (0,328), mémorisation contenue (0,859), coût (38 minutes) et marge avant le surapprentissage. L'adaptateur correspondant est publié dans \texttt{models/zellige-lora-r8-s1000/}.
+
+% ================================================================ 6
+\section{Démonstration}
+\sectionrule
+
+Une application \textbf{Gradio} (\texttt{demo/app.py}) permet de tester la LoRA sans connaissance technique. L'utilisateur saisit un prompt, règle l'intensité de la LoRA par curseur, choisit le nombre de pas, le guidage et la graine, puis obtient l'image générée. Une case «~comparer~» produit en parallèle l'image \emph{sans} LoRA (intensité 0) avec la même graine : la comparaison avant/après se fait en direct.
+
+\begin{lstlisting}[caption={Lancement de la démonstration.}]
+python demo/app.py --lora models/zellige-lora-r8-s1000
+python demo/app.py --lora models/zellige-lora-r8-s1000 --share # lien public (Colab)
+\end{lstlisting}
+
+L'application charge le pipeline Stable Diffusion en fp16 avec le planificateur DPM-Solver, applique l'adaptateur via \texttt{load\_lora\_weights} puis module son effet avec \texttt{cross\_attention\_kwargs=\{"scale": s\}}. Elle exige une session GPU interactive (Colab avec \texttt{-{}-share}, ou Kaggle en mode interactif) : un noyau en traitement par lots s'arrête à la fin du script et le lien Gradio meurt avec lui. L'adaptateur de 6\,Mo est inclus dans le dépôt, la démonstration fonctionne donc depuis un simple clone.
+
+\paragraph{Notebooks fournis.} \texttt{00\_colab} (chaîne complète), puis les carnets numérotés : données, référence (\emph{baseline}), entraînement LoRA, évaluation et démonstration.
+
+% ================================================================ 7
+\section{Éthique et limites}
+\sectionrule
+
+\subsection{Provenance et licences}
+Seules des images CC0, domaine public, CC BY ou CC BY-SA ont été utilisées, avec attribution consignée dans \texttt{credits.csv}. Le code est sous licence MIT. Le modèle de base Stable Diffusion 1.5 est distribué sous \textbf{CreativeML Open RAIL-M}, dont les restrictions d'usage (pas de contenu illégal, pas de désinformation, pas d'atteinte aux personnes) \textbf{se transmettent à l'adaptateur LoRA} et à ses redistributions.
+
+\subsection{Respect des créateurs et de l'artisanat}
+Le projet cible un répertoire ornemental traditionnel, non le style d'un artiste vivant, et aucun nom d'artiste n'est utilisé comme token ou comme prompt : le token \texttt{zlg style} est un identifiant arbitraire. Le zellige est toutefois un artisanat vivant ; un modèle qui en produit des imitations à coût nul peut dévaloriser le travail des artisans. Le projet reste donc pédagogique, les images ne sont pas commercialisées et sont signalées comme synthétiques.
+
+\subsection{Mémorisation et vie privée}
+Avec 20 à 50 images, le risque principal est la restitution d'une image d'entraînement. Il est mesuré par la similarité au plus proche voisin : aucune quasi-copie n'est détectée (maximum 0,900 pour un seuil de 0,95). Les images comportant des personnes identifiables ont été écartées à la relecture.
+
+\subsection{Transparence et risques de mésusage}
+Toute image diffusée (démo, rapport, soutenance) est annoncée comme générée par IA et accompagnée du modèle de base, du rang LoRA et de l'intensité. Un modèle de ce type pourrait produire de faux éléments patrimoniaux ; le projet limite ce risque en restant sur un domaine ornemental, en documentant les usages exclus dans la fiche du modèle et en ne diffusant pas de poids présentés comme reproduisant une œuvre réelle précise.
+
+\subsection{Empreinte}
+LoRA est choisie en partie pour son coût : 0,19\,\% des paramètres entraînés et quelques dizaines de minutes de GPU par expérience, contre plusieurs jours-GPU pour un réentraînement complet. Les durées et la VRAM de chaque run sont mesurées et reportées.
+
+\subsection{Limites de l'étude}
+\begin{itemize}
+  \item \textbf{Corpus déséquilibré} (monument dominant, peu de gros plans) : ces biais se retrouvent dans les générations.
+  \item \textbf{Une seule graine d'entraînement} par configuration : les écarts de 0,01 entre rangs ne sont pas statistiquement établis.
+  \item \textbf{Mesures CLIP} : approximations qui ne captent pas la rigueur géométrique.
+  \item \textbf{Grille réduite} : 4 runs sur les 12 prévus (rangs 4 à 32, pas 500 à 2\,000), faute de temps GPU.
+  \item \textbf{Diversité en baisse} : le style se paie en variété des sorties.
+\end{itemize}
+
+% ================================================================ 8
+\section{Conclusion}
+\sectionrule
+
+Ce projet montre qu'il est possible de spécialiser Stable Diffusion 1.5 sur l'ornement marocain avec \textbf{39 images libres de droits, 0,19\,\% de paramètres entraînables, 38 minutes de GPU et moins de 4,2\,Go de VRAM}, sans quasi-copie des données d'entraînement. La configuration retenue est le \textbf{rang 8, 1\,000 pas, intensité 0,8}.
+
+Les enseignements principaux sont les suivants. D'abord, la \emph{qualité du jeu de données et des légendes} importe plus que le réglage fin des hyperparamètres. Ensuite, le \emph{rang} est quasi gratuit en calcul mais augmente le risque de mémorisation sans gain au-delà de 8. Enfin, \emph{davantage de pas} n'améliore pas le modèle et finit par le dégrader : l'intensité réglable à l'inférence offre un levier bien moins coûteux.
+
+\medskip
+\noindent\textbf{Perspectives.}\quad Avec plus de temps : (i) découper des patchs dans les zones carrelées pour corriger le cadrage ; (ii) équilibrer les monuments ; (iii) répéter chaque run sur plusieurs graines pour estimer la variance ; (iv) compléter la grille (rangs 32, 500 pas) ; (v) évaluer avec un modèle vision-langage ou des juges humains plutôt que CLIP seul ; (vi) tester l'entraînement conjoint de l'encodeur de texte.
+
+% ================================================================ références
+\section*{\color{emsigreen}Références}
+\sectionrule
+\addcontentsline{toc}{section}{Références}
+
+\begin{thebibliography}{9}
+\bibitem{hu} E. J. Hu \emph{et al.}, \emph{LoRA : Low-Rank Adaptation of Large Language Models}, ICLR 2022 (arXiv :2106.09685).
+\bibitem{rombach} R. Rombach \emph{et al.}, \emph{High-Resolution Image Synthesis with Latent Diffusion Models}, CVPR 2022 (arXiv :2112.10752).
+\bibitem{ho} J. Ho, A. Jain, P. Abbeel, \emph{Denoising Diffusion Probabilistic Models}, NeurIPS 2020.
+\bibitem{clip} A. Radford \emph{et al.}, \emph{Learning Transferable Visual Models From Natural Language Supervision} (CLIP), ICML 2021.
+\bibitem{blip} J. Li \emph{et al.}, \emph{BLIP : Bootstrapping Language-Image Pre-training}, ICML 2022.
+\bibitem{dpm} C. Lu \emph{et al.}, \emph{DPM-Solver}, NeurIPS 2022.
+\bibitem{jones} O. Jones, \emph{The Grammar of Ornament}, 1856.
+\bibitem{hf} Hugging Face, bibliothèques \texttt{diffusers}, \texttt{peft}, \texttt{transformers} ; \texttt{open\_clip}.
+\end{thebibliography}
+
+\end{document}

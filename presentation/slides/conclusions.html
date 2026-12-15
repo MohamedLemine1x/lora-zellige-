@@ -1,0 +1,35 @@
+<section id="conclusions" class="slide" data-transition="fade">
+<h2 class="title">Quatre conclusions</h2>
+
+<div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:26px">
+
+  <div class="card" style="--i:0">
+    <h3>A — Les données pèsent plus que les hyperparamètres</h3>
+    <p>À rang et à nombre de pas identiques, le tri des images et la relecture des légendes <span class="em">renversent le signe du résultat</span> : 0,533 → 0,505 contre 0,517 → 0,616.</p>
+    <p>C’est le résultat le plus fort du projet, et le moins coûteux à obtenir.</p>
+  </div>
+
+  <div class="card card-navy" style="--i:1">
+    <h3>B — Le rang ne coûte presque rien</h3>
+    <p>Que l’adaptateur compte 797 k ou 3,19 M de paramètres, l’entraînement dure <span class="em">38 minutes</span> et occupe <span class="em">4,16 Go</span>.</p>
+    <p>Le coût est porté par le nombre de pas (2,28 s/pas), non par le rang : choisir un petit rang pour « économiser du GPU » n’a aucun sens ici.</p>
+  </div>
+
+  <div class="card" style="--i:2">
+    <h3>C — Le rang 8 est le point d’équilibre</h3>
+    <p>De 4 à 8, la capture du style gagne <span class="em">+0,031</span>. De 8 à 16, <span class="em">rien</span> : 0,589 dans les deux cas.</p>
+    <p>Mais la mémorisation monte de 0,859 à 0,881 : on paie un risque sans acheter de qualité.</p>
+  </div>
+
+  <div class="card card-ochre" style="--i:3">
+    <h3>D — Doubler les pas ne paie pas</h3>
+    <p>2 000 pas coûtent le double (75,6 contre 38,1 minutes) pour <span class="em">+0,010</span> de style.</p>
+    <p>Pire, à s = 1,1 ce run se dégrade : respect du prompt à 0,306, le plus mauvais de la grille, style qui redescend de 0,599 à 0,591, perte finale 0,130 contre 0,113. <span class="em">Du surapprentissage visible dans les chiffres.</span></p>
+  </div>
+
+</div>
+
+<p class="footer">Ould Cheikh El Moustaphe · Nadir · Zriba — EMSI 5IIR</p>
+<p class="pageno"></p>
+<aside>Quatre conclusions, chacune appuyée sur un chiffre reproductible. La B et la D sont les plus utiles à quelqu'un qui refait le projet : ne pas économiser sur le rang, ne pas allonger l'entraînement, investir le temps gagné dans les données.</aside>
+</section>

@@ -1,0 +1,43 @@
+<section id="protocole" class="slide" data-transition="fade">
+<h2 class="title">Protocole d’évaluation</h2>
+
+<p style="font-size:30px; color:#10293A"><b>8 prompts × 4 graines fixes × 4 intensités</b> (0 · 0,5 · 0,8 · 1,1) = 128 images par run, <b>512 au total</b>. 30 pas de débruitage, guidage 7,5, planificateur DPM-Solver.</p>
+
+<div class="cols">
+
+  <div style="width:800px" class="block">
+    <p class="eyebrow">TROIS GROUPES DE PROMPTS</p>
+    <div class="card card-tight" style="--i:0">
+      <h3>A — Fidélité au style</h3>
+      <p>Mur carrelé en étoile, sol en mosaïque, porte sculptée.</p>
+    </div>
+    <div class="card card-ochre card-tight" style="--i:1">
+      <h3>B — Généralisation</h3>
+      <p>Combinaisons jamais vues : fontaine, tasse, bateau.</p>
+    </div>
+    <div class="card card-navy card-tight" style="--i:2">
+      <h3>C — Contrôle, sans token</h3>
+      <p>Le modèle doit rester générique : test de fuite du concept.</p>
+    </div>
+  </div>
+
+  <div style="flex:1" class="block">
+    <p class="eyebrow">QUATRE MESURES, TOUTES SUR CLIP ViT-B/32</p>
+    <table class="tbl-sm">
+      <tr style="background:#10293A"><th width="34%">Mesure</th><th>Ce qu’elle dit</th></tr>
+      <tr><td>Score CLIP</td><td>Respect du texte : similarité image / prompt</td></tr>
+      <tr><td>Capture du style</td><td>Proximité au centroïde du jeu d’entraînement</td></tr>
+      <tr><td>Mémorisation</td><td>Plus proche voisin ; &gt; 0,95 = quasi-copie</td></tr>
+      <tr><td>Diversité</td><td>1 − similarité moyenne pour un même prompt</td></tr>
+      <tr><td>Coût</td><td>Durée, s/pas, pic de VRAM, paramètres</td></tr>
+    </table>
+  </div>
+
+</div>
+
+<p style="font-size:25px; color:#4A5F6E; line-height:1.4"><b>Limites assumées de CLIP :</b> un score de l’ordre de 0,33 varie peu entre configurations et ne « voit » pas la rigueur géométrique d’une étoile à huit branches. Les chiffres sont toujours confrontés aux grilles visuelles à graine fixe.</p>
+
+<p class="footer">Ould Cheikh El Moustaphe · Nadir · Zriba — EMSI 5IIR</p>
+<p class="pageno"></p>
+<aside>Graines fixes : le bruit initial est identique d'une intensité à l'autre, donc la comparaison avant/après est honnête. Nous annonçons nous-mêmes que CLIP est une approximation, et que huit prompts restent un échantillon modeste. La mémorisation est aussi mesurée sur les 8 images réservées.</aside>
+</section>

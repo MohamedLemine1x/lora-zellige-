@@ -1,0 +1,51 @@
+<section id="methode" class="slide" data-transition="fade">
+<h2 class="title">Méthode — LoRA sur Stable Diffusion 1.5</h2>
+
+<div class="flow">
+  <div class="step step-fill" style="--i:0"><p>Image 512²</p><p class="small">VAE gelé</p></div>
+  <p class="arrow">→</p>
+  <div class="step" style="--i:1"><p>Latent bruité</p><p class="small">pas de temps t</p></div>
+  <p class="arrow">→</p>
+  <div class="step" style="--i:2"><p>UNet</p><p class="small">+ LoRA greffée</p></div>
+  <p class="arrow">→</p>
+  <div class="step" style="--i:3"><p>Légende</p><p class="small">CLIP gelé</p></div>
+  <p class="arrow">→</p>
+  <div class="step" style="--i:4"><p>Perte de bruit</p><p class="small">MSE</p></div>
+  <p class="arrow">→</p>
+  <div class="step step-fill" style="--i:5"><p>Rétropropagation</p><p class="small">matrices LoRA seules</p></div>
+</div>
+
+<div class="cols-stretch">
+
+  <div style="width:860px; display:flex; flex-direction:column; gap:24px">
+    <div class="card" style="--i:0">
+      <h3>Principe</h3>
+      <p style="font-size:32px; color:#10293A">W = W₀ + (α / r) · B A&nbsp;&nbsp;&nbsp;avec&nbsp;&nbsp;r ≪ min(d, k)</p>
+      <p>W₀ reste gelé ; on n’entraîne que r(d + k) paramètres. <span class="em">B est initialisée à zéro</span> : au départ, le modèle est identique au modèle de base.</p>
+    </div>
+    <div class="card card-ochre" style="--i:1">
+      <h3>L’interrupteur de la démonstration</h3>
+      <p>À l’inférence, une <span class="em">intensité s</span> pondère la greffe : s = 0 redonne le modèle de base. Réglable sans réentraîner.</p>
+    </div>
+  </div>
+
+  <div style="flex:1" class="block">
+    <p class="eyebrow">CONFIGURATION DE RÉFÉRENCE</p>
+    <table class="tbl-sm">
+      <tr style="background:#10293A"><th width="44%">Paramètre</th><th>Valeur</th></tr>
+      <tr><td>Rang / alpha / dropout</td><td>8 / 8 / 0</td></tr>
+      <tr><td>Modules ciblés</td><td>to_q, to_k, to_v, to_out.0</td></tr>
+      <tr><td>Paramètres entraînables</td><td><b>1 594 368 — 0,19 %</b></td></tr>
+      <tr><td>Optimiseur</td><td>AdamW, lr 10⁻⁴, warmup 50</td></tr>
+      <tr><td>Batch / précision</td><td>1 × 4, fp16 + checkpointing</td></tr>
+      <tr><td>Pas / graine</td><td>1 000 / 1234</td></tr>
+      <tr><td>Matériel</td><td>Kaggle, GPU Tesla T4</td></tr>
+    </table>
+  </div>
+
+</div>
+
+<p class="footer">Ould Cheikh El Moustaphe · Nadir · Zriba — EMSI 5IIR</p>
+<p class="pageno"></p>
+<aside>Le point à faire passer : B initialisée à zéro, donc on ne casse rien au départ, et l'intensité s est un curseur à l'inférence. C'est ce curseur qui rend la démonstration avant/après possible sans réentraîner. VAE et encodeur de texte restent gelés.</aside>
+</section>

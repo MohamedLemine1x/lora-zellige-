@@ -1,0 +1,38 @@
+{
+  "v": 5,
+  "createdOnFiles": { "v": 1, "at": "2026-12-08T09:53:55Z" },
+  "lists": "css",
+  "format": { "v": 1, "shared": ["project/deck.css"] },
+  "title": "Zellige-LoRA — Soutenance",
+  "cover": "cover",
+  "order": [
+    "cover",
+    "plan",
+    "probleme",
+    "donnees",
+    "legendes",
+    "methode",
+    "protocole",
+    "resultats",
+    "conclusions",
+    "surapprentissage",
+    "demo",
+    "bilan"
+  ],
+  "sections": {
+    "s1": { "description": "Le projet, son problème et le jeu de données réuni.", "start": "cover" },
+    "s2": { "description": "La méthode LoRA et le protocole d'évaluation chiffré.", "start": "methode" },
+    "s3": { "description": "Les résultats, la démonstration et le bilan éthique.", "start": "resultats" }
+  },
+  "faces": {
+    "space-grotesk": {
+      "family": "Space Grotesk",
+      "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&display=swap"
+    },
+    "inter": {
+      "family": "Inter",
+      "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&display=swap"
+    }
+  },
+  "designSystems": []
+}
