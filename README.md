@@ -112,7 +112,7 @@ requise (Colab ou Kaggle en mode interactif) : un noyau en traitement par lots s
 
 | Dossier | Contenu |
 |---|---|
-| `notebooks/` | `01_donnees`, `02_baseline`, `03_entrainement_lora`, `04_evaluation`, `05_demo` |
+| `notebooks/` | `00_colab` (préparation de l'environnement), `01_donnees`, `02_baseline`, `03_entrainement_lora`, `04_evaluation`, `05_demo` |
 | `src/` | `prepare_dataset.py`, `captions_from_titles.py`, `caption.py`, `train_lora.py`, `generate.py`, `evaluate.py`, `sweep.py`, `kaggle_run.py`, `common.py` |
 | `configs/` | `base.yaml` (référence), `sweep_rank_steps.yaml` (grille), `prompts_eval.txt` |
 | `data/` | `download_commons.py`, `DATA_CARD.md` — aucune image versionnée |
@@ -120,7 +120,7 @@ requise (Colab ou Kaggle en mode interactif) : un noyau en traitement par lots s
 | `demo/` | `app.py` (Gradio) et la vidéo de démonstration |
 | `models/` | l'adaptateur retenu, rang 8 / 1000 pas, 6 Mo — le livrable |
 | `kaggle/` | `run_kernel.ipynb` et métadonnées du noyau, pour l'exécution headless |
-| `report/` | `PLAN.md` puis le rapport final |
+| `report/` | `PLAN.md`, le rapport final et `BRIEF_EQUIPE.md` (reprise et présentation du projet) |
 | `docs/` | `MODEL_CARD.md`, `ETHIQUE.md`, `LICENSE_NOTES.md` |
 
 Toute la configuration passe par `configs/base.yaml`. Chaque script accepte des
@@ -196,6 +196,24 @@ renversent le résultat :
 
 C'est le résultat le plus net du projet : le travail sur les données pèse plus que le
 choix des hyperparamètres.
+
+## Exécution et mise à disposition
+
+Dernière étape du projet : rendre le système exécutable et démontrable par n'importe qui.
+
+- **Environnements GPU** — Google Colab (`notebooks/00_colab.ipynb`,
+  `requirements-colab.txt`) et Kaggle (`kaggle/run_kernel.ipynb`, `src/kaggle_run.py`)
+  sont préparés pour profiter de leurs GPU (Tesla T4, 12 Go de VRAM suffisent).
+- **Cinq notebooks** couvrent la chaîne complète, des données à la démonstration :
+  `01_donnees` → `02_baseline` → `03_entrainement_lora` → `04_evaluation` → `05_demo`.
+- **Interface Gradio** (`demo/app.py`) : même prompt et même graine, images générées
+  **avant** et **après** l'adaptation LoRA côte à côte, intensité réglable.
+- **Adaptateur versionné** : `models/zellige-lora-r8-s1000/` (6 Mo, rang 8, 1000 pas)
+  est le seul poids suivi par Git. Un simple clone suffit pour lancer la démo, sans
+  refaire l'entraînement.
+- **Documentation** : technique (`docs/MODEL_CARD.md`, `data/DATA_CARD.md`), éthique et
+  licences (`docs/ETHIQUE.md`, `docs/LICENSE_NOTES.md`), et un brief d'équipe
+  (`report/BRIEF_EQUIPE.md`) pour faciliter la reprise et la présentation du projet.
 
 ## Règles de travail
 
